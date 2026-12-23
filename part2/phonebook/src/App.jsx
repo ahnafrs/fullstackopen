@@ -81,14 +81,18 @@ const App = () => {
             }, 5000)
           })
           .catch((error) => {
-            setMessage(
-              `Information of ${existingPerson.name} has already been removed from server`
-            )
+            if (error.response && error.response.data && error.response.data.error) {
+              setMessage(error.response.data.error)
+            } else {
+              setMessage(
+                `Information of ${existingPerson.name} has already been removed from server`
+              )
+              setPersons(persons.filter((p) => p.id !== existingPerson.id))
+            }
             setMessageType('error')
             setTimeout(() => {
               setMessage(null)
             }, 5000)
-            setPersons(persons.filter((p) => p.id !== existingPerson.id))
           })
       }
       return
@@ -99,16 +103,26 @@ const App = () => {
       number: newNumber,
     }
 
-    personService.create(personObject).then((returnedPerson) => {
-      setPersons(persons.concat(returnedPerson))
-      setNewName('')
-      setNewNumber('')
-      setMessage(`Added ${returnedPerson.name}`)
-      setMessageType('success')
-      setTimeout(() => {
-        setMessage(null)
-      }, 5000)
-    })
+    personService
+      .create(personObject)
+      .then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson))
+        setNewName('')
+        setNewNumber('')
+        setMessage(`Added ${returnedPerson.name}`)
+        setMessageType('success')
+        setTimeout(() => {
+          setMessage(null)
+        }, 5000)
+      })
+      .catch((error) => {
+        console.log(error.response.data.error)
+        setMessage(error.response.data.error)
+        setMessageType('error')
+        setTimeout(() => {
+          setMessage(null)
+        }, 5000)
+      })
   }
 
   const deletePerson = (id) => {
@@ -119,7 +133,7 @@ const App = () => {
         .then(() => {
           setPersons(persons.filter((p) => p.id !== id))
         })
-        .catch((error) => {
+        .catch(() => {
           setMessage(
             `Information of ${person.name} has already been removed from server`
           )
