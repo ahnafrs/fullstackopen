@@ -10,3 +10,13 @@ Content-Type: application/json
   "url": "https://example.com",
   "likes": 5
 }
+
+###
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+  "username": "ahnaf",
+  "name": "Ahnaf",
+  "password": "password123"
+}
